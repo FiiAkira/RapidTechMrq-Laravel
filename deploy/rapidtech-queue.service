@@ -1,0 +1,21 @@
+# Opsional: queue worker (hanya perlu kalau ada job/antrian).
+# Simpan sebagai /etc/systemd/system/rapidtech-queue.service lalu:
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now rapidtech-queue
+
+[Unit]
+Description=RapidTech Laravel Queue Worker
+After=network.target mysql.service
+
+[Service]
+User=www-data
+Group=www-data
+Restart=always
+RestartSec=5
+WorkingDirectory=/var/www/rapidtech
+ExecStart=/usr/bin/php /var/www/rapidtech/artisan queue:work --sleep=3 --tries=3 --max-time=3600
+StandardOutput=append:/var/www/rapidtech/storage/logs/queue.log
+StandardError=append:/var/www/rapidtech/storage/logs/queue.log
+
+[Install]
+WantedBy=multi-user.target
