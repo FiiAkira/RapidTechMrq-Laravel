@@ -1,0 +1,9 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Jangan redirect jika request sudah ke folder public/
+    RewriteCond %{REQUEST_URI} !^/public/
+
+    # Redirect semua request ke public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
