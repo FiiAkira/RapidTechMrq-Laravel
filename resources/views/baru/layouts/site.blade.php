@@ -2,6 +2,7 @@
      Section: judul_penuh | title, description, canonical, og_type, og_image, content. Stack: kepala, scripts. --}}
 @php
     use App\Support\Bahasa;
+    use App\Support\Usaha;
 
     $judulHalaman = $__env->hasSection('judul_penuh')
         ? $__env->yieldContent('judul_penuh')
@@ -14,11 +15,15 @@
         ['#services', 'Layanan'], ['#how', 'Cara Kerja'], ['#about', 'Tentang Kami'],
         ['#gallery', 'Galeri'], ['#faq', 'FAQ'], ['#location', 'Lokasi'],
     ];
-    $tim = [
-        ['name' => 'Naufal', 'phone' => '6282199547682', 'display' => '0821-9954-7682'],
-        ['name' => 'Lutfi', 'phone' => '6282190960318', 'display' => '0821-9096-0318'],
-        ['name' => 'Wawan', 'phone' => '6289526504098', 'display' => '0895-2650-4098'],
-        ['name' => 'Erza', 'phone' => '6281248779242', 'display' => '0812-4877-9242'],
+    $tim = Usaha::tim();
+    $layananModal = [
+        'Konsultasi Umum',
+        'Install Ulang OS',
+        'Lisensi Windows 11 Pro',
+        'Cleaning Internal',
+        'Cleaning + Repasta',
+        'Ganti Baterai',
+        'Perbaikan Layar',
     ];
     $rtTeks = [
         'modeTerang' => __('Mode Terang'),
@@ -29,6 +34,14 @@
         'sedangTutup' => __('Sedang Tutup'),
         'chat' => __('Chat'),
         'rute' => __('Rute'),
+        'perbesarFoto' => __('Klik foto untuk perbesar'),
+        'waSalamLayanan' => __('Halo RapidTech, saya mau pesan layanan:'),
+        'waSalamKonsul' => __('Halo RapidTech, saya mau konsultasi mengenai laptop saya.'),
+        'waLabelMetode' => __('Metode pengantaran'),
+        'waLabelAlamat' => __('Alamat / Patokan'),
+        'waMetodeAntar' => __('Antar sendiri ke rumah teknisi'),
+        'waMetodeJemput' => __('Jemput / Take Away oleh tim RapidTech'),
+        'waMetodeKurir' => __('Kirim via kurir / ojek online'),
     ];
     $versiCss = @filemtime(public_path('css/situs.css')) ?: 1;
     $versiJs = @filemtime(public_path('js/situs.js')) ?: 1;
@@ -174,29 +187,81 @@
         </div>
     </footer>
 
-    {{-- Modal pilih tim WhatsApp --}}
+    {{-- Modal pesan layanan / pilih tim WhatsApp (dengan opsi antar-jemput & kurir) --}}
     <dialog id="modal-wa" class="modal-wa" aria-labelledby="modal-wa-judul">
         <div class="modal-wa__isi">
             <div class="modal-wa__kepala">
                 <div>
-                    <h2 id="modal-wa-judul" class="judul-kecil">{{ __('Mau chat dengan siapa?') }}</h2>
-                    <p>{{ __('Konsultasi gratis — tanpa kewajiban servis') }}</p>
+                    <h2 id="modal-wa-judul" class="judul-kecil">{{ __('Pesan & Hubungi Tim') }}</h2>
+                    <p>{{ __('Konsultasi gratis — bisa antar sendiri, jemput di tempat, atau via kurir') }}</p>
                 </div>
                 <button type="button" class="tombol-ikon" data-tutup-wa aria-label="{{ __('Tutup pop-up') }}">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
                 </button>
             </div>
-            <ul class="daftar-tim">
-                @foreach ($tim as $anggota)
-                    <li>
-                        <a href="https://wa.me/{{ $anggota['phone'] }}?text={{ rawurlencode(__('Halo RapidTech, saya mau konsultasi mengenai laptop saya')) }}" target="_blank" rel="noopener noreferrer">
-                            <span class="daftar-tim__inisial" aria-hidden="true">{{ strtoupper(substr($anggota['name'], 0, 1)) }}</span>
-                            <span><strong>{{ $anggota['name'] }}</strong><span>{{ $anggota['display'] }}</span></span>
-                            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
-                        </a>
-                    </li>
-                @endforeach
-            </ul>
+
+            <div class="modal-wa__form">
+                <label class="modal-wa__field">
+                    <span class="modal-wa__label">{{ __('Keperluan / Layanan') }}</span>
+                    <select id="modal-wa-layanan" class="modal-wa__input">
+                        @foreach ($layananModal as $itemLayanan)
+                            <option value="{{ $itemLayanan }}">{{ __($itemLayanan) }}</option>
+                        @endforeach
+                    </select>
+                </label>
+
+                <fieldset class="modal-wa__fieldset">
+                    <legend class="modal-wa__label">{{ __('Cara Pengantaran Laptop (Take Away)') }}</legend>
+                    <div class="opsi-antar">
+                        <label class="opsi-antar__item">
+                            <input type="radio" name="wa_metode" value="antar" checked />
+                            <span>
+                                <strong><i class="fa-solid fa-house-laptop" aria-hidden="true"></i> {{ __('Antar Sendiri') }}</strong>
+                                <small>{{ __('Bawa langsung ke rumah teknisi (Bambu Pemali / Spadem)') }}</small>
+                            </span>
+                        </label>
+                        <label class="opsi-antar__item">
+                            <input type="radio" name="wa_metode" value="jemput" />
+                            <span>
+                                <strong><i class="fa-solid fa-motorcycle" aria-hidden="true"></i> {{ __('Jemput / Take Away Tim') }}</strong>
+                                <small>{{ __('Sibuk? Tim kami datang jemput laptop ke tempatmu') }}</small>
+                            </span>
+                        </label>
+                        <label class="opsi-antar__item">
+                            <input type="radio" name="wa_metode" value="kurir" />
+                            <span>
+                                <strong><i class="fa-solid fa-box" aria-hidden="true"></i> {{ __('Kirim via Kurir / Ojol') }}</strong>
+                                <small>{{ __('Kirim lewat ojek online atau kurir lokal ke titik terdekat') }}</small>
+                            </span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <div id="modal-wa-alamat-wrap" class="modal-wa__alamat" hidden>
+                    <label class="modal-wa__field">
+                        <span class="modal-wa__label">{{ __('Alamat / Patokan Penjemputan (opsional)') }}</span>
+                        <input id="modal-wa-alamat" type="text" class="modal-wa__input"
+                            placeholder="{{ __('Contoh: Jl. Brawijaya, dekat ...') }}" />
+                    </label>
+                    <p class="modal-wa__info">{{ __(config('rapidtech.antar.catatan_biaya')) }}</p>
+                </div>
+            </div>
+
+            <div>
+                <p class="modal-wa__label modal-wa__label--tim">{{ __('Pilih teknisi untuk kirim ke WhatsApp:') }}</p>
+                <ul class="daftar-tim">
+                    @foreach ($tim as $anggota)
+                        <li>
+                            <a href="https://wa.me/{{ $anggota['phone'] }}?text={{ rawurlencode(__('Halo RapidTech, saya mau konsultasi mengenai laptop saya')) }}"
+                                data-wa-link data-phone="{{ $anggota['phone'] }}" target="_blank" rel="noopener noreferrer">
+                                <span class="daftar-tim__inisial" aria-hidden="true">{{ strtoupper(substr($anggota['name'], 0, 1)) }}</span>
+                                <span><strong>{{ $anggota['name'] }}</strong><span>{{ $anggota['display'] }}</span></span>
+                                <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
             <p class="modal-wa__catatan">{{ __('Nomormu hanya dipakai untuk urusan servis') }}</p>
         </div>
     </dialog>

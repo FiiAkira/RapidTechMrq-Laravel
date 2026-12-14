@@ -5,8 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
     <title><?php echo $__env->yieldContent('title', 'Admin'); ?> · RapidTech.mrq</title>
+    <meta name="color-scheme" content="dark light" />
     
-    <script>try { if (localStorage.getItem('rapidtech-theme') === 'light') document.documentElement.classList.add('light'); } catch (e) {}</script>
+    <script>
+        (function () {
+            var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+            function terapkan() { document.documentElement.classList.toggle('light', !!(mq && mq.matches)); }
+            terapkan();
+            if (mq) { mq.addEventListener ? mq.addEventListener('change', terapkan) : mq.addListener(terapkan); }
+        })();
+    </script>
     <?php echo $__env->make('partials.head-assets', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
     <style>
         /* ===== Mode terang: aksen pastel (dibuat untuk latar gelap) dibuat lebih pekat ===== */
@@ -82,10 +90,11 @@
                     <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                 </nav>
                 <div class="flex items-center gap-1 sm:gap-2 text-sm">
-                    <button type="button" data-ganti-tema title="Ganti mode terang/gelap" aria-label="Ganti mode terang/gelap"
-                        class="w-9 h-9 inline-flex items-center justify-center rounded-lg text-brand-muted hover:text-brand-text hover:bg-brand-card transition">
+                    
+                    <span title="Tema mengikuti pengaturan perangkat (otomatis)" aria-label="Tema otomatis mengikuti perangkat"
+                        class="w-9 h-9 inline-flex items-center justify-center rounded-lg text-brand-muted cursor-help">
                         <i class="fa-solid fa-moon rt-ikon-gelap"></i><i class="fa-solid fa-sun text-yellow-400 rt-ikon-terang"></i>
-                    </button>
+                    </span>
                     <a href="/" target="_blank" title="Buka website"
                         class="hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded-lg text-brand-muted hover:text-brand-text hover:bg-brand-card transition">
                         <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
@@ -112,13 +121,6 @@
         </header>
     <?php endif; ?>
 
-    <?php if(auth()->guard()->guest()): ?>
-        <button type="button" data-ganti-tema title="Ganti mode terang/gelap" aria-label="Ganti mode terang/gelap"
-            class="fixed top-4 right-4 z-40 w-10 h-10 inline-flex items-center justify-center rounded-xl border border-brand-border bg-brand-card text-brand-muted hover:text-brand-text transition">
-            <i class="fa-solid fa-moon rt-ikon-gelap"></i><i class="fa-solid fa-sun text-yellow-400 rt-ikon-terang"></i>
-        </button>
-    <?php endif; ?>
-
     <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 print:p-0 print:max-w-none">
         <?php echo $__env->yieldContent('content'); ?>
     </main>
@@ -142,14 +144,6 @@
             </div>
         <?php endif; ?>
     </div>
-    <script>
-        document.querySelectorAll('[data-ganti-tema]').forEach(function (b) {
-            b.addEventListener('click', function () {
-                var terang = document.documentElement.classList.toggle('light');
-                try { localStorage.setItem('rapidtech-theme', terang ? 'light' : 'dark'); } catch (e) {}
-            });
-        });
-    </script>
     <script src="/js/admin-ui.js" defer></script>
     <script src="/js/admin-dialog.js" defer></script>
     <?php echo $__env->yieldPushContent('scripts'); ?>

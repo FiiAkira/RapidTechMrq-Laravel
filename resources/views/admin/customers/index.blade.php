@@ -5,9 +5,42 @@
 @section('content')
     @include('admin._tab-tampilan', ['aktif' => 'daftar', 'mode' => 'pelanggan'])
 
-    <div class="mb-6">
-        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Data Pelanggan</h1>
-        <p class="text-sm text-brand-muted mt-1">{{ $customers->total() }} pelanggan tersimpan otomatis dari invoice servis.</p>
+    <div class="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Data Pelanggan</h1>
+            <p class="text-sm text-brand-muted mt-1">{{ $customers->total() }} pelanggan tersimpan otomatis dari invoice servis.</p>
+        </div>
+
+        {{-- Export Excel: semua pelanggan, atau dibatasi periode servis. Ikut kata kunci pencarian yang sedang aktif. --}}
+        <details class="relative sm:self-auto" @if ($errors->has('sampai') || $errors->has('dari')) open @endif>
+            <summary class="list-none [&::-webkit-details-marker]:hidden cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-green-600 hover:bg-green-500 text-white text-sm font-semibold transition select-none">
+                <i class="fa-solid fa-file-excel"></i> Export Excel <i class="fa-solid fa-chevron-down text-[10px] opacity-70"></i>
+            </summary>
+            <form method="GET" action="{{ route('admin.customers.export') }}"
+                class="absolute right-0 z-30 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-brand-border bg-brand-card p-4 shadow-2xl shadow-black/50 flex flex-col gap-3">
+                <div>
+                    <p class="font-bold text-sm">Export data pelanggan</p>
+                    <p class="text-xs text-brand-muted mt-0.5">File .xlsx berisi 2 sheet: daftar pelanggan dan riwayat servis. Kosongkan tanggal untuk semua data.</p>
+                </div>
+                @if ($cari)
+                    <input type="hidden" name="q" value="{{ $cari }}" />
+                    <p class="text-xs rounded-lg bg-blue-600/15 text-blue-300 px-3 py-2">Hanya pelanggan yang cocok dengan "<strong>{{ $cari }}</strong>".</p>
+                @endif
+                <div class="grid grid-cols-2 gap-2">
+                    <label class="text-xs text-brand-muted flex flex-col gap-1">Servis dari
+                        <input type="date" name="dari" value="{{ old('dari') }}" class="w-full px-2.5 py-2 rounded-lg bg-brand-dark border border-brand-border text-sm text-brand-text focus:outline-none focus:border-blue-500" />
+                    </label>
+                    <label class="text-xs text-brand-muted flex flex-col gap-1">Sampai
+                        <input type="date" name="sampai" value="{{ old('sampai') }}" class="w-full px-2.5 py-2 rounded-lg bg-brand-dark border border-brand-border text-sm text-brand-text focus:outline-none focus:border-blue-500" />
+                    </label>
+                </div>
+                @error('sampai')<p class="text-xs text-red-400">{{ $message }}</p>@enderror
+                @error('dari')<p class="text-xs text-red-400">{{ $message }}</p>@enderror
+                <button class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-green-600 hover:bg-green-500 text-white text-sm font-semibold transition">
+                    <i class="fa-solid fa-download"></i> Unduh Excel
+                </button>
+            </form>
+        </details>
     </div>
 
     <form method="GET" class="relative mb-5">

@@ -3,6 +3,10 @@
 
 @php
     use App\Support\Bahasa;
+    use App\Support\Usaha;
+
+    $jumlahLaptop = Usaha::laptopDitangani();
+    $videos = Usaha::video();
 
     $metaDesc = __('Servis laptop di Merauke: install ulang Windows, cleaning, repasta, ganti baterai, dan perbaikan layar. Diagnosa gratis, garansi 2 bulan, buka setiap hari 09.00-22.00 WIT.');
     $canon = secure_url(Bahasa::en() ? '/en' : '/');
@@ -112,18 +116,13 @@
     $faqs = [
         ['id' => 'faq-1', 'q' => 'Berapa lama pengerjaan servis?', 'a' => 'Kebanyakan servis selesai dalam 1 sampai 5 jam. Masalah yang lebih berat bisa sampai 10 jam, tergantung jenis kerusakan dan antrean. Kamu akan dapat kabar via WhatsApp saat laptop sudah siap diambil.'],
         ['id' => 'faq-2', 'q' => 'Apakah lisensi Windows yang dijual original?', 'a' => 'Ya, lisensi yang kami pasang original. Lisensi berlaku permanen untuk laptopmu dan tidak hilang saat laptop di-reset. Kalau suatu saat perlu install ulang total, kode lisensinya sudah kami catat sehingga bisa dipasang lagi.'],
-        ['id' => 'faq-3', 'q' => 'Di mana lokasi layanan RapidTech.mrq?', 'a' => 'Layanan kami khusus melayani wilayah Merauke dan sekitarnya. Tersedia opsi antar-jemput laptop untuk area tertentu, konfirmasi ketersediaannya saat menghubungi kami via WhatsApp.'],
+        ['id' => 'faq-3', 'q' => 'Di mana lokasi layanan RapidTech.mrq?', 'a' => 'Kami melayani wilayah Merauke dan sekitarnya dengan konsep rumahan (by home), bukan ruko. Ada dua titik rumah teknisi (Jalur 2 Bambu Pemali & Gg. Mandala 3 Spadem) agar kamu bisa pilih yang paling dekat, atau pakai layanan jemput / kurir.'],
         ['id' => 'faq-4', 'q' => 'Apakah bisa ganti baterai atau perbaiki layar?', 'a' => 'Bisa. Harganya tergantung tipe laptop dan suku cadang yang cocok, jadi kami cek unitmu dulu (gratis) lalu kirim estimasi biaya. Pengerjaan baru dimulai setelah kamu setuju.'],
         ['id' => 'faq-5', 'q' => 'Garansinya berlaku untuk apa saja?', 'a' => 'Garansi 2 bulan berlaku untuk masalah yang muncul akibat pengerjaan kami, misalnya laptop jadi sering bluescreen setelah servis. Kerusakan karena jatuh, penyok, atau terkena cairan tidak termasuk. Rinciannya ada di bagian Garansi & Data.'],
     ];
 
-    // Data lokasi: tambah/ubah titik layanan di sini
-    $lokasi = [
-        ['nama' => 'Jalur 2, Bambu Pemali', 'alamat' => 'Kelurahan Bambu Pemali, Distrik Merauke, Kabupaten Merauke, Papua Selatan 99616',
-            'lat' => -8.506294449642962, 'lng' => 140.3921576150726, 'kontak' => 'Naufal', 'wa' => '6282199547682', 'wa_tampil' => '0821-9954-7682'],
-        ['nama' => 'Gg. Mandala 3, Spadem', 'alamat' => 'Kelurahan Muli, Distrik Merauke, Kabupaten Merauke, Papua Selatan 99611',
-            'lat' => -8.522332, 'lng' => 140.409316, 'kontak' => 'Lutfi', 'wa' => '6282190960318', 'wa_tampil' => '0821-9096-0318'],
-    ];
+    // Data lokasi diambil dari config/rapidtech.php melalui App\Support\Usaha
+    $lokasi = Usaha::lokasi();
     $pesanWa = rawurlencode(__('Halo RapidTech, saya mau konsultasi mengenai laptop saya'));
     $bukaSekarang = now()->hour >= 9 && now()->hour < 22;
 @endphp
@@ -169,7 +168,11 @@
         </figure>
 
         <dl class="fakta">
-            @foreach ([['50+', 'Laptop Ditangani'], ['1-5j', 'Umumnya Selesai'], ['2 Bln', 'Garansi Servis']] as [$nilai, $label])
+            <div>
+                <dt class="angka" data-laptop-ditangani>{{ $jumlahLaptop }}</dt>
+                <dd>{{ __('Laptop Ditangani') }}</dd>
+            </div>
+            @foreach ([['1-5j', 'Umumnya Selesai'], ['2 Bln', 'Garansi Servis']] as [$nilai, $label])
                 <div>
                     <dt class="angka">{{ __($nilai) }}</dt>
                     <dd>{{ __($label) }}</dd>
@@ -209,10 +212,10 @@
                                 <p>{{ __($l['desk']) }}</p>
                                 @if (! empty($l['catatan']))<p class="harga-baris__catatan">{{ __($l['catatan']) }}</p>@endif
                             </div>
-                            <a href="{{ $wa($l['pesan']) }}" target="_blank" rel="noopener noreferrer"
+                            <button type="button" data-buka-wa data-layanan="{{ $l['nama'] }}"
                                 class="tombol tombol--kecil {{ $l['tombol'] === 'Pesan Sekarang' ? 'tombol--oranye' : 'tombol--garis tombol--terang' }}">
                                 <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> {{ __($l['tombol']) }}
-                            </a>
+                            </button>
                         </div>
                     </li>
                 @endforeach
@@ -250,7 +253,7 @@
     <section id="about" class="bagian wadah tentang" aria-labelledby="judul-tentang">
         <div class="tentang__teks">
             <h2 id="judul-tentang" class="judul-bagian">{{ __('Teknisi Lokal Merauke, Kerjanya Bisa Kamu Pantau') }}</h2>
-            <p class="teks-pendukung">{{ __('RapidTech.mrq adalah tim kecil teknisi laptop yang berbasis di Jalur 2, Bambu Pemali, Merauke. Sudah lebih dari 50 laptop kami tangani, dari yang sekadar lambat sampai yang harus dibongkar total.') }}</p>
+            <p class="teks-pendukung">{{ __('RapidTech.mrq adalah tim kecil teknisi laptop yang berbasis di Jalur 2, Bambu Pemali, Merauke. Sudah :n laptop kami tangani, dari yang sekadar lambat sampai yang harus dibongkar total.', ['n' => $jumlahLaptop]) }}</p>
             <p class="teks-pendukung">{{ __('Cara kerja kami sederhana: jelaskan masalahnya sebelum mengerjakan, sebutkan biayanya sebelum membongkar, dan kabari kamu lewat WhatsApp sampai laptop siap diambil.') }}</p>
             <dl class="nilai">
                 @foreach ($values as $v)
@@ -362,6 +365,58 @@
         </div>
     </section>
 
+    {{-- ============================== Sorotan RapidTech.mrq ============================== --}}
+    <section id="video" class="bagian alas video-desktop-only" aria-labelledby="judul-video">
+        <div class="wadah">
+            <div class="kepala-bagian kepala-bagian--sisi">
+                <h2 id="judul-video" class="judul-bagian">{{ __('Sorotan RapidTech.mrq') }}</h2>
+                <p class="teks-pendukung">{{ __('Tonton langsung cuplikan video dari RapidTech.mrq di sini tanpa perlu membuka aplikasi lain.') }}</p>
+            </div>
+
+            @if ($videos !== [])
+                <div class="video-grid">
+                    @foreach ($videos as $i => $v)
+                        <article class="video-kartu">
+                            <div class="video-kartu__media {{ $v['tipe'] === 'instagram' ? 'video-kartu__media--ig' : '' }}">
+                                @if ($v['tipe'] === 'file')
+                                    <video src="{{ $v['src'] }}" controls playsinline preload="metadata"></video>
+                                @else
+                                    <iframe src="{{ $v['src'] }}" title="{{ $v['judul'] ? __($v['judul']) : __('Sorotan RapidTech.mrq').' #'.($i + 1) }}" loading="lazy"
+                                        width="100%" height="100%" scrolling="no" allowtransparency="true" frameborder="0"
+                                        allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>
+                                @endif
+                            </div>
+                            @if ($v['judul'] || $v['kategori'])
+                                <div class="video-kartu__info">
+                                    @if ($v['kategori'])
+                                        <span class="video-kartu__tag">{{ __($v['kategori']) }}</span>
+                                    @endif
+                                    @if ($v['judul'])
+                                        <h3 class="video-kartu__judul">{{ __($v['judul']) }}</h3>
+                                    @endif
+                                </div>
+                            @endif
+                        </article>
+                    @endforeach
+                </div>
+
+                <div class="galeri-bawah">
+                    <p>{{ __('Ingin lihat konten lainnya? Kunjungi Instagram kami.') }}</p>
+                    <a href="https://www.instagram.com/rapidtech_mrq" target="_blank" rel="noopener noreferrer" class="tombol tombol--garis tombol--kecil">
+                        <i class="fa-brands fa-instagram" aria-hidden="true"></i> @rapidtech_mrq
+                    </a>
+                </div>
+            @else
+                <div class="video-kosong">
+                    <div>
+                        <h3 class="judul-kecil">{{ __('Sorotan video RapidTech.mrq') }}</h3>
+                        <p>{{ __('Video dari @rapidtech_mrq akan tampil di sini dan bisa diputar langsung tanpa keluar dari website.') }}</p>
+                    </div>
+                </div>
+            @endif
+        </div>
+    </section>
+
     {{-- ============================== Panduan website ============================== --}}
     <section id="guide" class="bagian wadah" aria-labelledby="judul-panduan">
         <div class="kepala-bagian">
@@ -407,13 +462,21 @@
     <section id="location" class="bagian wadah" aria-labelledby="judul-lokasi">
         <div class="kepala-bagian kepala-bagian--sisi">
             <h2 id="judul-lokasi" class="judul-bagian">{{ __('Kunjungi Tempat Servis Kami') }}</h2>
-            <p class="teks-pendukung">{{ __('Kami punya dua titik layanan di Merauke. Pilih yang paling dekat, lalu chat kontak di lokasi itu.') }}</p>
+            <p class="teks-pendukung">{{ __('Saat ini layanan kami masih berbasis rumahan (bukan ruko). Dua titik di peta adalah rumah teknisi kami — bukan cabang toko — supaya kamu bisa titip laptop di lokasi yang paling dekat.') }}</p>
+        </div>
+
+        <div class="lokasi-info">
+            <i class="fa-solid fa-house-laptop" aria-hidden="true"></i>
+            <div>
+                <strong>{{ __('Usaha rumahan, bukan ruko / cabang:') }}</strong>
+                {{ __('Untuk menjaga biaya servis tetap terjangkau, pengerjaan masih dilakukan dari rumah masing-masing teknisi. Foto rumah tempat penitipan tersedia di setiap titik lokasi agar kamu yakin datang ke alamat yang tepat.') }}
+            </div>
         </div>
 
         <div class="lokasi__grid">
             <div class="lokasi__peta">
                 <div id="rapidtech-map" role="region" aria-label="{{ __('Peta lokasi RapidTech.mrq') }}"></div>
-                <span class="selotip lokasi__jumlah">{{ count($lokasi) }} {{ __('Titik Layanan') }}</span>
+                <span class="selotip lokasi__jumlah">{{ count($lokasi) }} {{ __('Rumah Teknisi') }}</span>
             </div>
 
             <div class="lokasi__daftar">
@@ -423,8 +486,12 @@
                         <div class="lokasi-kartu__atas">
                             <span class="lokasi-kartu__no" aria-hidden="true">{{ $i + 1 }}</span>
                             <div>
+                                <span class="lokasi-kartu__tag">{{ __('Rumah Teknisi') }} · {{ $l['kontak'] }}</span>
                                 <h3 class="judul-kecil">{{ $l['nama'] }}</h3>
                                 <p class="lokasi-kartu__alamat">{{ $l['alamat'] }}</p>
+                                @if ($l['patokan'] !== '')
+                                    <p class="lokasi-kartu__patokan">{{ __('Patokan:') }} {{ $l['patokan'] }}</p>
+                                @endif
                             </div>
                         </div>
                         <div class="lokasi-kartu__aksi">
@@ -466,6 +533,20 @@
     </section>
 @endsection
 
+    {{-- Lightbox zoom foto rumah di peta --}}
+    <dialog id="foto-lokasi-modal" class="modal-foto" aria-labelledby="foto-lokasi-judul">
+        <div class="modal-foto__isi">
+            <button type="button" class="modal-foto__tutup" data-tutup-foto aria-label="{{ __('Tutup pop-up') }}">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+            <img id="foto-lokasi-img" src="" alt="" />
+            <div class="modal-foto__ket">
+                <strong id="foto-lokasi-judul"></strong>
+                <span id="foto-lokasi-alamat"></span>
+            </div>
+        </div>
+    </dialog>
+
 @push('scripts')
     <script>
         // Peta Leaflet: dua titik layanan. Kartu lokasi dan penanda saling terhubung.
@@ -473,6 +554,29 @@
             var lokasi = @json($lokasi);
             var pesanWa = @json($pesanWa);
             var TEKS = window.RT_TEKS || {};
+            var fotoModal = document.getElementById('foto-lokasi-modal');
+            var fotoImg = document.getElementById('foto-lokasi-img');
+            var fotoJudul = document.getElementById('foto-lokasi-judul');
+            var fotoAlamat = document.getElementById('foto-lokasi-alamat');
+
+            function bukaFotoLokasi(src, judul, alamat) {
+                if (!fotoModal || !fotoImg) return;
+                fotoImg.src = src;
+                fotoImg.alt = judul || '';
+                if (fotoJudul) fotoJudul.textContent = judul || '';
+                if (fotoAlamat) fotoAlamat.textContent = alamat || '';
+                if (typeof fotoModal.showModal === 'function') fotoModal.showModal();
+                else fotoModal.setAttribute('open', '');
+            }
+            if (fotoModal) {
+                fotoModal.querySelectorAll('[data-tutup-foto]').forEach(function (b) {
+                    b.addEventListener('click', function () { fotoModal.close ? fotoModal.close() : fotoModal.removeAttribute('open'); });
+                });
+                fotoModal.addEventListener('click', function (e) {
+                    if (e.target === fotoModal) fotoModal.close();
+                });
+            }
+
             var el = document.getElementById('rapidtech-map');
             if (typeof L === 'undefined' || !el) return;
 
@@ -492,21 +596,38 @@
                     iconSize: [38, 38], iconAnchor: [19, 38], popupAnchor: [0, -40],
                 });
             }
-            function popup(l) {
+            function popup(l, i) {
                 var rute = 'https://www.google.com/maps/dir/?api=1&destination=' + l.lat + ',' + l.lng;
                 var wa = 'https://wa.me/' + l.wa + '?text=' + pesanWa;
-                return '<div class="popup-lokasi"><strong>' + esc(l.nama) + '</strong><p>' + esc(l.alamat) + '</p>' +
+                var foto = l.foto
+                    ? '<button type="button" class="popup-lokasi__foto-btn" data-zoom-lokasi="' + i + '">' +
+                      '<img class="popup-lokasi__foto" src="' + esc(l.foto) + '" alt="' + esc(l.nama) + '" />' +
+                      '<span class="popup-lokasi__zoom"><i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i> ' + esc(TEKS.perbesarFoto || 'Perbesar') + '</span></button>'
+                    : '';
+                return '<div class="popup-lokasi">' + foto + '<strong>' + esc(l.nama) + '</strong><p>' + esc(l.alamat) + '</p>' +
                     '<div class="popup-lokasi__aksi">' +
                     '<a class="popup-lokasi__wa" href="' + wa + '" target="_blank" rel="noopener noreferrer">' + esc(TEKS.chat) + ' ' + esc(l.kontak) + '</a>' +
                     '<a class="popup-lokasi__rute" href="' + rute + '" target="_blank" rel="noopener noreferrer">' + esc(TEKS.rute) + '</a>' +
                     '</div></div>';
             }
 
+            map.on('popupopen', function (e) {
+                var btn = e.popup.getElement().querySelector('[data-zoom-lokasi]');
+                if (!btn) return;
+                btn.addEventListener('click', function () {
+                    var idx = parseInt(btn.getAttribute('data-zoom-lokasi'), 10);
+                    var item = lokasi[idx];
+                    if (item && item.foto) {
+                        bukaFotoLokasi(item.foto, item.nama + ' (' + item.kontak + ')', item.alamat);
+                    }
+                });
+            });
+
             var kartu = document.querySelectorAll('.lokasi-kartu');
             var aktif = -1;
             var penanda = lokasi.map(function (l, i) {
                 var m = L.marker([l.lat, l.lng], { icon: ikon(i + 1, false) }).addTo(map);
-                m.bindPopup(popup(l), { maxWidth: 260 });
+                m.bindPopup(popup(l, i), { maxWidth: 300, autoPanPadding: [24, 24] });
                 m.on('click', function () { pilih(i, false); });
                 return m;
             });

@@ -44,15 +44,73 @@
         window.addEventListener('resize', function () { if (window.innerWidth >= 1100) aturMenu(false); });
     }
 
-    // ---------- Modal pilih tim WhatsApp ----------
+    // ---------- Modal pesan layanan & pilih tim WhatsApp ----------
     var modal = document.getElementById('modal-wa');
+    var pilihLayanan = document.getElementById('modal-wa-layanan');
+    var bungkusAlamat = document.getElementById('modal-wa-alamat-wrap');
+    var inputAlamat = document.getElementById('modal-wa-alamat');
+
+    function metodeTerpilih() {
+        var radio = modal ? modal.querySelector('input[name="wa_metode"]:checked') : null;
+        return radio ? radio.value : 'antar';
+    }
+
+    function perbaruiLinkWa() {
+        if (!modal) return;
+        var layanan = pilihLayanan ? pilihLayanan.value : 'Konsultasi Umum';
+        var metode = metodeTerpilih();
+        var alamat = inputAlamat ? inputAlamat.value.trim() : '';
+
+        if (bungkusAlamat) {
+            bungkusAlamat.hidden = (metode === 'antar');
+        }
+
+        var labelMetode = metode === 'jemput'
+            ? (TEKS.waMetodeJemput || 'Jemput / Take Away oleh tim RapidTech')
+            : (metode === 'kurir'
+                ? (TEKS.waMetodeKurir || 'Kirim via kurir / ojek online')
+                : (TEKS.waMetodeAntar || 'Antar sendiri ke rumah teknisi'));
+
+        var baris = [];
+        if (layanan && layanan !== 'Konsultasi Umum') {
+            baris.push((TEKS.waSalamLayanan || 'Halo RapidTech, saya mau pesan layanan:') + ' ' + layanan);
+        } else {
+            baris.push(TEKS.waSalamKonsul || 'Halo RapidTech, saya mau konsultasi mengenai laptop saya.');
+        }
+        baris.push((TEKS.waLabelMetode || 'Metode pengantaran') + ': ' + labelMetode);
+        if (metode !== 'antar' && alamat) {
+            baris.push((TEKS.waLabelAlamat || 'Alamat / Patokan') + ': ' + alamat);
+        }
+
+        var teks = encodeURIComponent(baris.join('\n'));
+        modal.querySelectorAll('[data-wa-link]').forEach(function (a) {
+            var phone = a.getAttribute('data-phone');
+            if (phone) a.href = 'https://wa.me/' + phone + '?text=' + teks;
+        });
+    }
+
+    function bukaModalWa(layanan) {
+        if (!modal) return;
+        if (pilihLayanan) {
+            pilihLayanan.value = layanan || 'Konsultasi Umum';
+        }
+        perbaruiLinkWa();
+        if (typeof modal.showModal === 'function') modal.showModal();
+        else modal.setAttribute('open', '');
+        aturMenu(false);
+    }
+
     if (modal) {
         document.querySelectorAll('[data-buka-wa]').forEach(function (b) {
-            b.addEventListener('click', function () {
-                if (typeof modal.showModal === 'function') modal.showModal();
-                else modal.setAttribute('open', '');
-                aturMenu(false);
+            b.addEventListener('click', function (e) {
+                if (b.tagName === 'A') e.preventDefault();
+                bukaModalWa(b.getAttribute('data-layanan'));
             });
+        });
+        if (pilihLayanan) pilihLayanan.addEventListener('change', perbaruiLinkWa);
+        if (inputAlamat) inputAlamat.addEventListener('input', perbaruiLinkWa);
+        modal.querySelectorAll('input[name="wa_metode"]').forEach(function (r) {
+            r.addEventListener('change', perbaruiLinkWa);
         });
         modal.querySelectorAll('[data-tutup-wa]').forEach(function (b) {
             b.addEventListener('click', function () { modal.close ? modal.close() : modal.removeAttribute('open'); });
@@ -61,9 +119,31 @@
         modal.addEventListener('click', function (e) {
             if (e.target === modal) modal.close();
         });
+        perbaruiLinkWa();
     }
     // Dipakai halaman lama dan tombol lain yang memanggil fungsi global
-    window.openWaModal = function () { if (modal && modal.showModal) modal.showModal(); };
+    window.openWaModal = function (layanan) { bukaModalWa(layanan); };
+
+    // ---------- Angka "Laptop Ditangani" realtime ----------
+    var elemenAngka = document.querySelectorAll('[data-laptop-ditangani]');
+    function perbaruiStatistik() {
+        if (!elemenAngka.length || typeof fetch !== 'function') return;
+        fetch('/statistik.json', { cache: 'no-store' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (data) {
+                if (!data || typeof data.laptop_ditangani !== 'number') return;
+                elemenAngka.forEach(function (el) {
+                    el.textContent = String(data.laptop_ditangani);
+                });
+            })
+            .catch(function () {});
+    }
+    if (elemenAngka.length) {
+        setInterval(perbaruiStatistik, 30000);
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) perbaruiStatistik();
+        });
+    }
 
     // ---------- Status buka / tutup (jam WIT, UTC+9) ----------
     function perbaruiStatus() {

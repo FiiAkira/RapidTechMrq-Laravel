@@ -8,6 +8,8 @@
 
     {{-- SEO & preview link (WhatsApp, Instagram, Facebook, Google) --}}
     @php
+        $jumlahLaptop = \App\Support\Usaha::laptopDitangani();
+        $videos = \App\Support\Usaha::video();
         $metaDesc = __('Servis laptop di Merauke: install ulang Windows, cleaning, repasta, ganti baterai, dan perbaikan layar. Diagnosa gratis, garansi 2 bulan, buka setiap hari 09.00-22.00 WIT.');
         $canon = secure_url(\App\Support\Bahasa::en() ? '/en' : '/');
         $ogImage = secure_url('/images/logo.png');
@@ -580,6 +582,11 @@
 
         /* Ikon yang disembunyikan tetap tersembunyi, apa pun urutan CSS Font Awesome & Tailwind */
         [class*="fa-"].hidden { display: none !important; }
+
+        /* Bagian video IG hanya tampil di desktop browser (sembunyi di HP & iPad) */
+        @media (max-width: 1024px), (hover: none) and (pointer: coarse) {
+            .video-desktop-only { display: none !important; }
+        }
     </style>
 </head>
 
@@ -596,6 +603,14 @@
             'sedangTutup' => __('Sedang Tutup'),
             'chat' => __('Chat'),
             'rute' => __('Rute'),
+            'perbesarFoto' => __('Klik foto untuk perbesar'),
+            'waSalamLayanan' => __('Halo RapidTech, saya mau pesan layanan:'),
+            'waSalamKonsul' => __('Halo RapidTech, saya mau konsultasi mengenai laptop saya.'),
+            'waLabelMetode' => __('Metode pengantaran'),
+            'waLabelAlamat' => __('Alamat / Patokan'),
+            'waMetodeAntar' => __('Antar sendiri ke rumah teknisi'),
+            'waMetodeJemput' => __('Jemput / Take Away oleh tim RapidTech'),
+            'waMetodeKurir' => __('Kirim via kurir / ojek online'),
         ];
     @endphp
     <script>
@@ -779,7 +794,15 @@
 
                 {{-- Trust Stats --}}
                 <div class="animate-fade-up delay-500 mt-16 grid grid-cols-3 gap-4 max-w-lg mx-auto">
-                    @foreach ([['value' => '50+', 'label' => 'Laptop Ditangani'], ['value' => '1-5j', 'label' => 'Umumnya Selesai'], ['value' => '2 Bln', 'label' => 'Garansi Servis']] as $stat)
+                    <div class="stat-card rounded-xl p-4 text-center">
+                        <p class="text-2xl font-extrabold font-mono text-brand-blue" data-laptop-ditangani>
+                            {{ $jumlahLaptop }}
+                        </p>
+                        <p class="text-xs text-brand-muted mt-0.5 leading-snug">
+                            {{ __('Laptop Ditangani') }}
+                        </p>
+                    </div>
+                    @foreach ([['value' => '1-5j', 'label' => 'Umumnya Selesai'], ['value' => '2 Bln', 'label' => 'Garansi Servis']] as $stat)
                         <div class="stat-card rounded-xl p-4 text-center">
                             <p class="text-2xl font-extrabold font-mono text-brand-blue">
                                 {{ __($stat['value']) }}
@@ -834,7 +857,7 @@
                         {{ __('Teknisi Lokal Merauke, Kerjanya Bisa Kamu Pantau') }}
                     </h2>
                     <p class="mt-4 text-brand-muted text-base leading-relaxed">
-                        {{ __('RapidTech.mrq adalah tim kecil teknisi laptop yang berbasis di Jalur 2, Bambu Pemali, Merauke. Sudah lebih dari 50 laptop kami tangani, dari yang sekadar lambat sampai yang harus dibongkar total.') }}
+                        {{ __('RapidTech.mrq adalah tim kecil teknisi laptop yang berbasis di Jalur 2, Bambu Pemali, Merauke. Sudah :n laptop kami tangani, dari yang sekadar lambat sampai yang harus dibongkar total.', ['n' => $jumlahLaptop]) }}
                     </p>
                     <p class="mt-3 text-brand-muted text-base leading-relaxed">
                         {{ __('Cara kerja kami sederhana: jelaskan masalahnya sebelum mengerjakan, sebutkan biayanya sebelum membongkar, dan kabari kamu lewat WhatsApp sampai laptop siap diambil.') }}
@@ -962,15 +985,14 @@
                             Rp 100<span class="text-brand-blue">k</span>
                         </p>
                     </div>
-                    <a href="https://wa.me/6282199547682?text={{ rawurlencode(__('Halo RapidTech, saya mau order jasa Install Ulang OS')) }}"
-                        target="_blank" rel="noopener noreferrer"
+                    <button type="button" onclick="openWaModal('Install Ulang OS')"
                         class="w-full flex items-center justify-center gap-2 py-2.5 px-4
                            rounded-xl border border-brand-border text-sm font-semibold
                            text-brand-text hover:border-blue-500 hover:text-blue-400
-                           hover:bg-blue-600/10 transition-all duration-200">
+                           hover:bg-blue-600/10 transition-all duration-200 cursor-pointer">
                         <i class="fa-brands fa-whatsapp text-green-400 text-sm"></i>
                         {{ __('Pesan Sekarang') }}
-                    </a>
+                    </button>
                 </div>
 
                 {{-- Card 2: Lisensi Win 11 Pro --}}
@@ -993,15 +1015,14 @@
                             Rp 150<span class="text-brand-blue">k</span>
                         </p>
                     </div>
-                    <a href="https://wa.me/6282199547682?text={{ rawurlencode(__('Halo RapidTech, saya mau order jasa Lisensi Windows 11 Pro')) }}"
-                        target="_blank" rel="noopener noreferrer"
+                    <button type="button" onclick="openWaModal('Lisensi Windows 11 Pro')"
                         class="w-full flex items-center justify-center gap-2 py-2.5 px-4
                            rounded-xl border border-brand-border text-sm font-semibold
                            text-brand-text hover:border-blue-500 hover:text-blue-400
-                           hover:bg-blue-600/10 transition-all duration-200">
+                           hover:bg-blue-600/10 transition-all duration-200 cursor-pointer">
                         <i class="fa-brands fa-whatsapp text-green-400 text-sm"></i>
                         {{ __('Pesan Sekarang') }}
-                    </a>
+                    </button>
                 </div>
 
                 {{-- Card 3: Cleaning Internal --}}
@@ -1024,15 +1045,14 @@
                             Rp 50<span class="text-brand-blue">k</span>
                         </p>
                     </div>
-                    <a href="https://wa.me/6282199547682?text={{ rawurlencode(__('Halo RapidTech, saya mau order jasa Cleaning Internal')) }}"
-                        target="_blank" rel="noopener noreferrer"
+                    <button type="button" onclick="openWaModal('Cleaning Internal')"
                         class="w-full flex items-center justify-center gap-2 py-2.5 px-4
                            rounded-xl border border-brand-border text-sm font-semibold
                            text-brand-text hover:border-blue-500 hover:text-blue-400
-                           hover:bg-blue-600/10 transition-all duration-200">
+                           hover:bg-blue-600/10 transition-all duration-200 cursor-pointer">
                         <i class="fa-brands fa-whatsapp text-green-400 text-sm"></i>
                         {{ __('Pesan Sekarang') }}
-                    </a>
+                    </button>
                 </div>
 
                 {{-- Card 4: Cleaning + Repasta — BEST DEAL --}}
@@ -1071,15 +1091,14 @@
                             Rp 150<span class="text-blue-300">k</span>
                         </p>
                     </div>
-                    <a href="https://wa.me/6282199547682?text={{ rawurlencode(__('Halo RapidTech, saya mau order jasa Cleaning dan Repasta')) }}"
-                        target="_blank" rel="noopener noreferrer"
+                    <button type="button" onclick="openWaModal('Cleaning + Repasta')"
                         class="w-full flex items-center justify-center gap-2 py-2.5 px-4
                            rounded-xl bg-blue-600 hover:bg-blue-500 text-white
                            text-sm font-bold transition-all duration-200
-                           shadow-md shadow-blue-600/30">
+                           shadow-md shadow-blue-600/30 cursor-pointer">
                         <i class="fa-brands fa-whatsapp text-sm"></i>
                         {{ __('Pesan Sekarang') }}
-                    </a>
+                    </button>
                 </div>
 
                 {{-- Ganti Baterai (harga sesuai unit) --}}
@@ -1103,15 +1122,14 @@
                         </p>
                         <span class="text-[11px] text-green-400 font-mono">{{ __('Diagnosa gratis') }}</span>
                     </div>
-                    <a href="https://wa.me/6282199547682?text={{ rawurlencode(__('Halo RapidTech, saya mau tanya harga ganti baterai laptop')) }}"
-                        target="_blank" rel="noopener noreferrer"
+                    <button type="button" onclick="openWaModal('Ganti Baterai')"
                         class="w-full flex items-center justify-center gap-2 py-2.5 px-4
                            rounded-xl border border-brand-border text-sm font-semibold
                            text-brand-text hover:border-blue-500 hover:text-blue-400
-                           hover:bg-blue-600/10 transition-all duration-200">
+                           hover:bg-blue-600/10 transition-all duration-200 cursor-pointer">
                         <i class="fa-brands fa-whatsapp text-green-400 text-sm"></i>
                         {{ __('Tanya Harga') }}
-                    </a>
+                    </button>
                 </div>
 
                 {{-- Perbaikan Layar (harga sesuai unit) --}}
@@ -1135,15 +1153,14 @@
                         </p>
                         <span class="text-[11px] text-green-400 font-mono">{{ __('Diagnosa gratis') }}</span>
                     </div>
-                    <a href="https://wa.me/6282199547682?text={{ rawurlencode(__('Halo RapidTech, saya mau tanya harga perbaikan layar laptop')) }}"
-                        target="_blank" rel="noopener noreferrer"
+                    <button type="button" onclick="openWaModal('Perbaikan Layar')"
                         class="w-full flex items-center justify-center gap-2 py-2.5 px-4
                            rounded-xl border border-brand-border text-sm font-semibold
                            text-brand-text hover:border-blue-500 hover:text-blue-400
-                           hover:bg-blue-600/10 transition-all duration-200">
+                           hover:bg-blue-600/10 transition-all duration-200 cursor-pointer">
                         <i class="fa-brands fa-whatsapp text-green-400 text-sm"></i>
                         {{ __('Tanya Harga') }}
-                    </a>
+                    </button>
                 </div>
 
             </div>
@@ -1628,6 +1645,86 @@
 
 
     {{-- ================================================================ --}}
+    {{--  SOROTAN RAPIDTECH.MRQ (VIDEO)                                    --}}
+    {{-- ================================================================ --}}
+    <section id="video" class="video-desktop-only relative z-10 py-24 px-4 sm:px-6 lg:px-8">
+        <div
+            class="absolute inset-x-0 top-0 h-px bg-gradient-to-r
+                 from-transparent via-blue-600/30 to-transparent">
+        </div>
+
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-12">
+                <span
+                    class="inline-flex items-center gap-2 px-3 py-1.5 mb-4 rounded-full
+                         border border-blue-600/30 bg-blue-600/10 text-blue-400
+                         text-xs font-mono font-medium tracking-widest uppercase">
+                    <i class="fa-solid fa-play text-[10px]"></i>
+                    {{ __('Dokumentasi Video') }}
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-brand-text tracking-tight">
+                    {{ __('Sorotan RapidTech.mrq') }}
+                </h2>
+                <p class="mt-3 text-brand-muted text-base max-w-xl mx-auto">
+                    {{ __('Tonton langsung cuplikan video dari RapidTech.mrq di sini tanpa perlu membuka aplikasi lain.') }}
+                </p>
+            </div>
+
+            @if ($videos !== [])
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+                    @foreach ($videos as $i => $v)
+                        <article class="w-full max-w-[380px] mx-auto rounded-2xl border border-brand-border bg-brand-card overflow-hidden flex flex-col">
+                            @if ($v['tipe'] === 'file')
+                                <div class="relative w-full aspect-[9/16] bg-black">
+                                    <video src="{{ $v['src'] }}" controls playsinline preload="metadata"
+                                        style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;"></video>
+                                </div>
+                            @else
+                                <div class="relative w-full h-[560px] sm:h-[620px] bg-white overflow-hidden">
+                                    <iframe src="{{ $v['src'] }}" title="{{ $v['judul'] ? __($v['judul']) : __('Sorotan RapidTech.mrq').' #'.($i + 1) }}" loading="lazy"
+                                        width="100%" height="100%" scrolling="no" allowtransparency="true" frameborder="0"
+                                        style="position:absolute;inset:0;width:100%;height:100%;min-width:0;max-width:100%;border:0;display:block;"
+                                        allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>
+                                </div>
+                            @endif
+                            @if ($v['judul'] || $v['kategori'])
+                                <div class="p-4">
+                                    @if ($v['kategori'])
+                                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-blue-600/15 text-blue-400 text-[11px] font-semibold mb-2">
+                                            {{ __($v['kategori']) }}
+                                        </span>
+                                    @endif
+                                    @if ($v['judul'])
+                                        <h3 class="text-sm font-bold text-brand-text leading-snug">{{ __($v['judul']) }}</h3>
+                                    @endif
+                                </div>
+                            @endif
+                        </article>
+                    @endforeach
+                </div>
+
+                <div class="mt-8 text-center">
+                    <a href="https://www.instagram.com/rapidtech_mrq" target="_blank" rel="noopener noreferrer"
+                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-brand-border text-sm font-semibold text-brand-muted hover:border-pink-500/40 hover:text-pink-400 hover:bg-pink-500/10 transition">
+                        <i class="fa-brands fa-instagram text-pink-400"></i>
+                        {{ __('Lihat konten lainnya di @rapidtech_mrq') }}
+                    </a>
+                </div>
+            @else
+                <div class="rounded-2xl border border-dashed border-brand-border bg-brand-card p-8 text-center">
+                    <i class="fa-solid fa-film text-brand-blue text-2xl mb-3"></i>
+                    <h3 class="text-base font-bold text-brand-text">{{ __('Sorotan video RapidTech.mrq') }}</h3>
+                    <p class="text-sm text-brand-muted mt-1 max-w-md mx-auto">
+                        {{ __('Video dari @rapidtech_mrq akan tampil di sini dan bisa diputar langsung tanpa keluar dari website.') }}
+                    </p>
+                </div>
+            @endif
+        </div>
+    </section>
+    {{-- /SOROTAN RAPIDTECH.MRQ --}}
+
+
+    {{-- ================================================================ --}}
     {{--  PANDUAN WEBSITE                                                  --}}
     {{-- ================================================================ --}}
     <section id="guide" class="relative z-10 py-24 px-4 sm:px-6 lg:px-8">
@@ -1792,7 +1889,7 @@
                         'icon' => 'fa-location-dot',
                         'q' => 'Di mana lokasi layanan RapidTech.mrq?',
                         'a' =>
-                            'Layanan kami khusus melayani wilayah Merauke dan sekitarnya. Tersedia opsi antar-jemput laptop untuk area tertentu, konfirmasi ketersediaannya saat menghubungi kami via WhatsApp.',
+                            'Kami melayani wilayah Merauke dan sekitarnya dengan konsep rumahan (by home), bukan ruko. Ada dua titik rumah teknisi (Jalur 2 Bambu Pemali & Gg. Mandala 3 Spadem) agar kamu bisa pilih yang paling dekat, atau pakai layanan jemput / kurir.',
                     ],
                     [
                         'id' => 'faq-4',
@@ -1914,32 +2011,23 @@
                     {{ __('Kunjungi Tempat Servis Kami') }}
                 </h2>
                 <p class="mt-3 text-brand-muted text-base max-w-xl mx-auto">
-                    {{ __('Kami punya dua titik layanan di Merauke. Pilih yang paling dekat, lalu chat kontak di lokasi itu.') }}
+                    {{ __('Saat ini layanan kami masih berbasis rumahan (bukan ruko). Dua titik di peta adalah rumah teknisi kami — bukan cabang toko — supaya kamu bisa titip laptop di lokasi yang paling dekat.') }}
                 </p>
             </div>
 
-            {{-- Data lokasi: tambah/ubah titik layanan di sini --}}
+            <div class="mb-6 rounded-2xl border border-brand-border bg-brand-card p-4 sm:p-5 flex items-start gap-3">
+                <div class="w-9 h-9 rounded-xl bg-blue-600/15 flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="fa-solid fa-house-laptop text-blue-400 text-sm"></i>
+                </div>
+                <p class="text-xs sm:text-sm text-brand-muted leading-relaxed">
+                    <strong class="text-brand-text">{{ __('Usaha rumahan, bukan ruko / cabang:') }}</strong>
+                    {{ __('Untuk menjaga biaya servis tetap terjangkau, pengerjaan masih dilakukan dari rumah masing-masing teknisi. Foto rumah tempat penitipan tersedia di setiap titik lokasi agar kamu yakin datang ke alamat yang tepat.') }}
+                </p>
+            </div>
+
+            {{-- Data lokasi diambil dari config/rapidtech.php melalui App\Support\Usaha --}}
             @php
-                $lokasi = [
-                    [
-                        'nama' => 'Jalur 2, Bambu Pemali',
-                        'alamat' => 'Kelurahan Bambu Pemali, Distrik Merauke, Kabupaten Merauke, Papua Selatan 99616',
-                        'lat' => -8.506294449642962,
-                        'lng' => 140.3921576150726,
-                        'kontak' => 'Naufal',
-                        'wa' => '6282199547682',
-                        'wa_tampil' => '0821-9954-7682',
-                    ],
-                    [
-                        'nama' => 'Gg. Mandala 3, Spadem',
-                        'alamat' => 'Kelurahan Muli, Distrik Merauke, Kabupaten Merauke, Papua Selatan 99611',
-                        'lat' => -8.522332,
-                        'lng' => 140.409316,
-                        'kontak' => 'Lutfi',
-                        'wa' => '6282190960318',
-                        'wa_tampil' => '0821-9096-0318',
-                    ],
-                ];
+                $lokasi = \App\Support\Usaha::lokasi();
                 $pesanWa = rawurlencode(__('Halo RapidTech, saya mau konsultasi mengenai laptop saya'));
             @endphp
 
@@ -1961,7 +2049,7 @@
                                       border border-green-500/30 text-green-400
                                       text-[11px] font-mono font-medium">
                             <span class="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"></span>
-                            {{ count($lokasi) }} {{ __('Titik Layanan') }}
+                            {{ count($lokasi) }} {{ __('Rumah Teknisi') }}
                         </span>
                     </div>
                 </div>
@@ -1977,8 +2065,14 @@
                                 <span class="lokasi-num w-9 h-9 shrink-0 rounded-xl bg-blue-600/15 text-blue-400 font-mono font-extrabold
                                              flex items-center justify-center text-sm transition-colors">{{ $i + 1 }}</span>
                                 <div class="min-w-0 flex-1">
+                                    <span class="inline-block px-2 py-0.5 rounded-full bg-blue-600/15 text-blue-400 text-[10px] font-semibold mb-1">
+                                        {{ __('Rumah Teknisi') }} · {{ $l['kontak'] }}
+                                    </span>
                                     <p class="text-sm font-semibold text-brand-text leading-snug">{{ $l['nama'] }}</p>
                                     <p class="text-xs text-brand-muted leading-relaxed mt-0.5">{{ $l['alamat'] }}</p>
+                                    @if ($l['patokan'] !== '')
+                                        <p class="text-[11px] text-brand-muted mt-1">{{ __('Patokan:') }} {{ $l['patokan'] }}</p>
+                                    @endif
                                 </div>
                                 <i class="fa-solid fa-location-crosshairs text-brand-muted text-xs mt-1 group-hover:text-blue-400 transition-colors"
                                     title="{{ __('Lihat di peta') }}"></i>
@@ -2029,11 +2123,60 @@
     </section>
     {{-- /LOKASI KAMI --}}
 
+    {{-- Lightbox zoom foto rumah di peta --}}
+    <div id="foto-lokasi-modal" role="dialog" aria-modal="true" aria-labelledby="foto-lokasi-judul"
+        class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="relative max-w-4xl w-full flex flex-col items-center gap-3">
+            <button type="button" id="foto-lokasi-tutup" aria-label="{{ __('Tutup pop-up') }}"
+                class="self-end w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition cursor-pointer">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <img id="foto-lokasi-img" src="" alt=""
+                class="max-w-full max-h-[78vh] w-auto h-auto object-contain rounded-2xl shadow-2xl bg-black/40" />
+            <div class="text-center text-white">
+                <p id="foto-lokasi-judul" class="text-sm font-bold"></p>
+                <p id="foto-lokasi-alamat" class="text-xs text-gray-300 mt-0.5"></p>
+            </div>
+        </div>
+    </div>
+
     <script>
         // ── Leaflet Map: titik layanan RapidTech.mrq ─────────────────────────
         (function() {
             var lokasi = @json($lokasi);
             var pesanWa = @json($pesanWa);
+            var fotoModal = document.getElementById('foto-lokasi-modal');
+            var fotoImg = document.getElementById('foto-lokasi-img');
+            var fotoJudul = document.getElementById('foto-lokasi-judul');
+            var fotoAlamat = document.getElementById('foto-lokasi-alamat');
+            var fotoTutup = document.getElementById('foto-lokasi-tutup');
+
+            function bukaFotoLokasi(src, judul, alamat) {
+                if (!fotoModal || !fotoImg) return;
+                fotoImg.src = src;
+                fotoImg.alt = judul || '';
+                if (fotoJudul) fotoJudul.textContent = judul || '';
+                if (fotoAlamat) fotoAlamat.textContent = alamat || '';
+                fotoModal.classList.remove('hidden');
+                fotoModal.classList.add('flex');
+                document.body.style.overflow = 'hidden';
+            }
+            function tutupFotoLokasi() {
+                if (!fotoModal) return;
+                fotoModal.classList.add('hidden');
+                fotoModal.classList.remove('flex');
+                document.body.style.overflow = '';
+            }
+            if (fotoTutup) fotoTutup.addEventListener('click', tutupFotoLokasi);
+            if (fotoModal) {
+                fotoModal.addEventListener('click', function(e) {
+                    if (e.target === fotoModal || e.target.parentElement === fotoModal) tutupFotoLokasi();
+                });
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape' && !fotoModal.classList.contains('hidden')) tutupFotoLokasi();
+                });
+            }
+
             if (typeof L === 'undefined') return;
 
             var map = L.map('rapidtech-map', {
@@ -2070,7 +2213,14 @@
             function popup(l, i) {
                 var rute = 'https://www.google.com/maps/dir/?api=1&destination=' + l.lat + ',' + l.lng;
                 var wa = 'https://wa.me/' + l.wa + '?text=' + pesanWa;
-                return '<div style="font-family:Inter,sans-serif;min-width:200px;padding:2px 0;">' +
+                var foto = l.foto
+                    ? '<button type="button" data-zoom-lokasi="' + i + '" style="position:relative;display:block;width:100%;padding:0;margin:0 0 8px;border:0;border-radius:8px;overflow:hidden;background:#0f172a;cursor:zoom-in;">' +
+                      '<img src="' + esc(l.foto) + '" alt="' + esc(l.nama) + '" style="width:100%;height:auto;max-height:220px;object-fit:contain;display:block;margin:0 auto;" />' +
+                      '<span style="position:absolute;right:6px;bottom:6px;padding:3px 8px;border-radius:999px;background:rgba(15,23,42,.8);color:#fff;font-size:10px;font-weight:600;display:inline-flex;align-items:center;gap:4px;">' +
+                      '<i class="fa-solid fa-magnifying-glass-plus"></i> ' + esc(RT_TEKS.perbesarFoto || 'Perbesar') + '</span></button>'
+                    : '';
+                return '<div style="font-family:Inter,sans-serif;min-width:220px;padding:2px 0;">' +
+                    foto +
                     '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">' +
                     '<span style="width:24px;height:24px;border-radius:7px;background:#1D4ED8;color:#fff;display:flex;align-items:center;justify-content:center;font:800 11px JetBrains Mono,monospace;">' + (i + 1) + '</span>' +
                     '<strong style="font-size:13px;color:#1e293b;">' + esc(l.nama) + '</strong></div>' +
@@ -2081,10 +2231,22 @@
                     '</div></div>';
             }
 
+            map.on('popupopen', function(e) {
+                var btn = e.popup.getElement().querySelector('[data-zoom-lokasi]');
+                if (!btn) return;
+                btn.addEventListener('click', function() {
+                    var idx = parseInt(btn.getAttribute('data-zoom-lokasi'), 10);
+                    var item = lokasi[idx];
+                    if (item && item.foto) {
+                        bukaFotoLokasi(item.foto, item.nama + ' (' + item.kontak + ')', item.alamat);
+                    }
+                });
+            });
+
             var kartu = document.querySelectorAll('.lokasi-card');
             var marker = lokasi.map(function(l, i) {
                 var m = L.marker([l.lat, l.lng], { icon: ikon(i + 1, false) }).addTo(map);
-                m.bindPopup(popup(l, i), { maxWidth: 260 });
+                m.bindPopup(popup(l, i), { maxWidth: 300, autoPanPadding: [24, 24] });
                 m.on('click', function() { pilih(i, false); });
                 return m;
             });
@@ -2336,22 +2498,22 @@
     {{-- ================================================================ --}}
     <div id="wa-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="wa-modal-title"
         onclick="handleOverlayClick(event)">
-        <div id="wa-modal">
+        <div id="wa-modal" class="max-h-[90vh] overflow-y-auto">
 
             {{-- Header --}}
-            <div class="relative z-10 flex items-start justify-between mb-6">
+            <div class="relative z-10 flex items-start justify-between mb-4">
                 <div>
                     <div
-                        class="inline-flex items-center gap-2 px-2.5 py-1 mb-3 rounded-full
+                        class="inline-flex items-center gap-2 px-2.5 py-1 mb-2 rounded-full
                              border border-green-500/25 bg-green-500/10 text-green-400
                              text-[11px] font-mono font-medium tracking-widest uppercase">
                         <span class="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"></span>
                         {{ __('Tim Online') }}
                     </div>
                     <h3 id="wa-modal-title" class="text-lg font-extrabold text-white leading-snug">
-                        {!! __('Pilih Tim yang Ingin<br>Kamu Hubungi') !!}
+                        {{ __('Pesan & Hubungi Tim') }}
                     </h3>
-                    <p class="text-xs text-gray-500 mt-1">{{ __('Konsultasi gratis — tanpa kewajiban servis') }}</p>
+                    <p class="text-xs text-gray-500 mt-1">{{ __('Konsultasi gratis — bisa antar sendiri, jemput di tempat, atau via kurir') }}</p>
                 </div>
                 <button id="wa-modal-close" onclick="closeWaModal()" aria-label="{{ __('Tutup pop-up') }}"
                     class="flex items-center justify-center w-8 h-8 rounded-lg
@@ -2362,20 +2524,75 @@
                 </button>
             </div>
 
-            {{-- Contact Cards --}}
-            <div class="relative z-10 flex flex-col gap-3">
+            {{-- Pilihan Layanan & Take Away --}}
+            @php
+                $layananModal = [
+                    'Konsultasi Umum',
+                    'Install Ulang OS',
+                    'Lisensi Windows 11 Pro',
+                    'Cleaning Internal',
+                    'Cleaning + Repasta',
+                    'Ganti Baterai',
+                    'Perbaikan Layar',
+                ];
+            @endphp
+            <div class="relative z-10 flex flex-col gap-3 mb-4">
+                <label class="flex flex-col gap-1">
+                    <span class="text-[11px] font-semibold text-gray-400">{{ __('Keperluan / Layanan') }}</span>
+                    <select id="wa-modal-layanan"
+                        class="w-full px-3 py-2 rounded-xl border border-brand-border bg-brand-dark text-brand-text text-xs font-medium focus:outline-none focus:border-blue-500">
+                        @foreach ($layananModal as $itemLayanan)
+                            <option value="{{ $itemLayanan }}">{{ __($itemLayanan) }}</option>
+                        @endforeach
+                    </select>
+                </label>
 
-                @php
-                    $team = [
-                        ['name' => 'Naufal', 'phone' => '6282199547682', 'display' => '0821-9954-7682'],
-                        ['name' => 'Lutfi', 'phone' => '6282190960318', 'display' => '0821-9096-0318'],
-                        ['name' => 'Wawan', 'phone' => '6289526504098', 'display' => '0895-2650-4098'],
-                        ['name' => 'Erza', 'phone' => '6281248779242', 'display' => '0812-4877-9242'],
-                    ];
-                @endphp
+                <div>
+                    <span class="block text-[11px] font-semibold text-gray-400 mb-1.5">{{ __('Cara Pengantaran Laptop (Take Away)') }}</span>
+                    <div class="flex flex-col gap-1.5">
+                        <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-brand-border bg-brand-dark/60 cursor-pointer hover:border-blue-500/50 transition">
+                            <input type="radio" name="wa_metode" value="antar" checked class="mt-0.5 accent-blue-500" />
+                            <span class="text-xs leading-snug">
+                                <strong class="block text-brand-text"><i class="fa-solid fa-house-laptop text-blue-400 mr-1"></i>{{ __('Antar Sendiri') }}</strong>
+                                <span class="text-[11px] text-gray-500">{{ __('Bawa langsung ke rumah teknisi (Bambu Pemali / Spadem)') }}</span>
+                            </span>
+                        </label>
+                        <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-brand-border bg-brand-dark/60 cursor-pointer hover:border-blue-500/50 transition">
+                            <input type="radio" name="wa_metode" value="jemput" class="mt-0.5 accent-blue-500" />
+                            <span class="text-xs leading-snug">
+                                <strong class="block text-brand-text"><i class="fa-solid fa-motorcycle text-blue-400 mr-1"></i>{{ __('Jemput / Take Away Tim') }}</strong>
+                                <span class="text-[11px] text-gray-500">{{ __('Sibuk? Tim kami datang jemput laptop ke tempatmu') }}</span>
+                            </span>
+                        </label>
+                        <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-brand-border bg-brand-dark/60 cursor-pointer hover:border-blue-500/50 transition">
+                            <input type="radio" name="wa_metode" value="kurir" class="mt-0.5 accent-blue-500" />
+                            <span class="text-xs leading-snug">
+                                <strong class="block text-brand-text"><i class="fa-solid fa-box text-blue-400 mr-1"></i>{{ __('Kirim via Kurir / Ojol') }}</strong>
+                                <span class="text-[11px] text-gray-500">{{ __('Kirim lewat ojek online atau kurir lokal ke titik terdekat') }}</span>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <div id="wa-modal-alamat-wrap" class="hidden flex-col gap-1">
+                    <label class="flex flex-col gap-1">
+                        <span class="text-[11px] font-semibold text-gray-400">{{ __('Alamat / Patokan Penjemputan (opsional)') }}</span>
+                        <input id="wa-modal-alamat" type="text" placeholder="{{ __('Contoh: Jl. Brawijaya, dekat ...') }}"
+                            class="w-full px-3 py-2 rounded-xl border border-brand-border bg-brand-dark text-brand-text text-xs focus:outline-none focus:border-blue-500" />
+                    </label>
+                    <p class="text-[11px] text-gray-500 leading-snug">{{ __(config('rapidtech.antar.catatan_biaya')) }}</p>
+                </div>
+            </div>
+
+            {{-- Contact Cards --}}
+            <p class="relative z-10 text-[11px] font-semibold text-gray-400 mb-2">{{ __('Pilih teknisi untuk kirim ke WhatsApp:') }}</p>
+            <div class="relative z-10 flex flex-col gap-2.5">
+
+                @php $team = \App\Support\Usaha::tim(); @endphp
 
                 @foreach ($team as $member)
                     <a href="https://wa.me/{{ $member['phone'] }}?text={{ rawurlencode(__('Halo RapidTech, saya mau konsultasi mengenai laptop saya')) }}"
+                        data-wa-link data-phone="{{ $member['phone'] }}"
                         target="_blank" rel="noopener noreferrer" class="wa-contact-card">
                         <div class="wa-avatar">{{ strtoupper(substr($member['name'], 0, 1)) }}</div>
                         <div class="wa-info">
@@ -2518,7 +2735,7 @@
         });
 
         document.querySelectorAll('section').forEach(el => {
-            if (el.id === 'hero') return;
+            if (el.id === 'hero' || el.id === 'video') return;
             el.style.opacity = '0';
             el.style.transform = 'translateY(28px)';
             el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
@@ -2567,12 +2784,77 @@
         // ── 6. Tahun dinamis footer ───────────────────────────────────
         document.getElementById('footer-year').textContent = new Date().getFullYear();
 
-        // ── 7. WhatsApp Team Modal ────────────────────────────────────
+        // ── 7. WhatsApp Team Modal (dengan opsi Take Away / Kurir) ───
         const waOverlay = document.getElementById('wa-modal-overlay');
+        const waLayanan = document.getElementById('wa-modal-layanan');
+        const waAlamatWrap = document.getElementById('wa-modal-alamat-wrap');
+        const waAlamat = document.getElementById('wa-modal-alamat');
 
-        function openWaModal() {
+        function updateWaLinks() {
+            const layanan = waLayanan ? waLayanan.value : 'Konsultasi Umum';
+            const radio = waOverlay.querySelector('input[name="wa_metode"]:checked');
+            const metode = radio ? radio.value : 'antar';
+            const alamat = waAlamat ? waAlamat.value.trim() : '';
+
+            if (waAlamatWrap) {
+                waAlamatWrap.classList.toggle('hidden', metode === 'antar');
+                waAlamatWrap.classList.toggle('flex', metode !== 'antar');
+            }
+
+            const labelMetode = metode === 'jemput'
+                ? RT_TEKS.waMetodeJemput
+                : (metode === 'kurir' ? RT_TEKS.waMetodeKurir : RT_TEKS.waMetodeAntar);
+
+            const baris = [];
+            if (layanan && layanan !== 'Konsultasi Umum') {
+                baris.push(RT_TEKS.waSalamLayanan + ' ' + layanan);
+            } else {
+                baris.push(RT_TEKS.waSalamKonsul);
+            }
+            baris.push(RT_TEKS.waLabelMetode + ': ' + labelMetode);
+            if (metode !== 'antar' && alamat) {
+                baris.push(RT_TEKS.waLabelAlamat + ': ' + alamat);
+            }
+
+            const teks = encodeURIComponent(baris.join('\n'));
+            waOverlay.querySelectorAll('[data-wa-link]').forEach(a => {
+                const phone = a.getAttribute('data-phone');
+                if (phone) a.href = 'https://wa.me/' + phone + '?text=' + teks;
+            });
+        }
+
+        function openWaModal(layanan) {
+            if (waLayanan) {
+                waLayanan.value = layanan || 'Konsultasi Umum';
+            }
+            updateWaLinks();
             waOverlay.classList.add('open');
             document.body.style.overflow = 'hidden';
+        }
+
+        if (waLayanan) waLayanan.addEventListener('change', updateWaLinks);
+        if (waAlamat) waAlamat.addEventListener('input', updateWaLinks);
+        waOverlay.querySelectorAll('input[name="wa_metode"]').forEach(r => r.addEventListener('change', updateWaLinks));
+        updateWaLinks();
+
+        // ── 8. Realtime "Laptop Ditangani" counter ────────────────────
+        const laptopEls = document.querySelectorAll('[data-laptop-ditangani]');
+        function refreshStatistik() {
+            if (!laptopEls.length || typeof fetch !== 'function') return;
+            fetch('/statistik.json', { cache: 'no-store' })
+                .then(r => r.ok ? r.json() : null)
+                .then(data => {
+                    if (data && typeof data.laptop_ditangani === 'number') {
+                        laptopEls.forEach(el => { el.textContent = String(data.laptop_ditangani); });
+                    }
+                })
+                .catch(() => {});
+        }
+        if (laptopEls.length) {
+            setInterval(refreshStatistik, 30000);
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) refreshStatistik();
+            });
         }
 
         function closeWaModal() {

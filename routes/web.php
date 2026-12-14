@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\GalleryController;
+use App\Support\Usaha;
 use Illuminate\Support\Facades\Route;
 
 // Halaman publik. Didaftarkan dua kali: Bahasa Indonesia di "/" dan English di "/en".
@@ -21,6 +22,11 @@ $publik = function () {
 };
 Route::group([], $publik);
 Route::prefix('en')->name('en.')->group($publik);
+
+// Statistik realtime untuk angka "Laptop Ditangani" di beranda
+Route::get('/statistik.json', fn () => response()->json([
+    'laptop_ditangani' => Usaha::laptopDitangani(),
+]))->name('statistik');
 
 // Mode admin
 Route::prefix('admin')->name('admin.')->group(function () {
@@ -53,6 +59,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Data pelanggan
         Route::get('/pelanggan', [CustomerController::class, 'index'])->name('customers.index');
         Route::get('/pelanggan/cari', [CustomerController::class, 'cari'])->name('customers.cari');
+        Route::get('/pelanggan/export', [CustomerController::class, 'export'])->name('customers.export');
         Route::get('/pelanggan/kalender', [CalendarController::class, 'pelanggan'])->name('customers.kalender');
         Route::get('/pelanggan/{customer}', [CustomerController::class, 'show'])->name('customers.show');
         Route::put('/pelanggan/{customer}', [CustomerController::class, 'update'])->name('customers.update');
